@@ -1,0 +1,12 @@
+# Optional benchmark override.
+# Gives each agent replica 0.5 CPU so the load generator, nginx, and replicas
+# share a small laptop fairly. Used for the numbers on the Scaling stage:
+#
+#   docker compose -f docker-compose.yml -f deploy/compose.bench.yml \
+#     up -d --build --scale agent=1
+#   docker run --rm --network host support-agent:1.0.0 \
+#     python scripts/load_test.py --url http://127.0.0.1:8000 \
+#     --requests 400 --concurrency 20
+services:
+  agent:
+    cpus: 0.5

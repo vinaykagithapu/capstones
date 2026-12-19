@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.venv/
+traces/
+evals/report.json
+evals/traces/
+.DS_Store
+deploy/
+.git/
+

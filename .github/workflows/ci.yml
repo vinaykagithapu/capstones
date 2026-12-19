@@ -10,44 +10,74 @@ permissions:
   contents: read
 
 jobs:
-  support-agent:
-    name: support-agent — tests + evals
+  tests-evals-smoke:
+    name: tests · evals · live smoke
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: projects/support-agent
     steps:
       - uses: actions/checkout@v4
-      - name: Build image
-        run: docker build -t support-agent:ci .
-      - name: Unit and integration tests
-        run: docker run --rm support-agent:ci python -m pytest -o addopts="" -q
-      - name: Eval gate (fails on regression)
-        run: docker run --rm support-agent:ci python -m evals.run_evals
-      - name: Demo (smoke)
-        run: docker run --rm support-agent:ci python -m app.cli --demo > /dev/null
 
-  checkout-api:
-    name: checkout-api — tests + live smoke
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: projects/checkout-api
-    steps:
-      - uses: actions/checkout@v4
       - name: Build image
-        run: docker build -t checkout-api:ci .
-      - name: Tests
-        run: docker run --rm checkout-api:ci python -m pytest -o addopts="" -q
+        run: docker build -t support-agent:1.0.0 .
+
+      - name: Unit and integration tests
+        run: docker run --rm support-agent:1.0.0 python -m pytest -o addopts="" -q
+
+      - name: Eval gate (fails on any regression)
+        run: docker run --rm support-agent:1.0.0 python -m evals.run_evals
+
       - name: Start service
         run: |
-          docker run -d --name checkout-api -p 8000:8000 checkout-api:ci
+          docker run -d --name support-agent -p 8000:8000 support-agent:1.0.0
           for i in $(seq 1 30); do
-            curl -fsS http://127.0.0.1:8000/healthz >/dev/null 2>&1 && break
+            curl -fsS http://127.0.0.1:8000/readyz >/dev/null 2>&1 && break
             sleep 1
           done
-      - name: Smoke test
+
+      - name: Live smoke (API, stream, feedback, metrics)
         run: BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
+
       - name: Stop service
         if: always()
-        run: docker rm -f checkout-api || true
+        run: docker rm -f support-agent || true
+
+  scale-load:
+    name: 3 replicas behind nginx + load test
+    runs-on: ubuntu-latest
+    env:
+      PORT: "8000"
+      RATE_LIMIT_RPM: "6000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start nginx + 3 agent replicas
+        run: docker compose up -d --build --scale agent=3
+
+      - name: Wait for readiness
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8000/readyz >/dev/null 2>&1 && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/readyz
+
+      - name: Verify traffic reaches more than one replica
+        run: |
+          hosts=$(for i in $(seq 1 18); do
+            curl -sS -o /dev/null -D - http://127.0.0.1:8000/healthz \
+              | awk 'tolower($1)=="x-served-by:" {print $2}' | tr -d '\r'
+          done | sort -u | wc -l)
+          echo "distinct replicas: $hosts"
+          test "$hosts" -ge 2
+
+      - name: Smoke test through nginx
+        run: BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
+
+      - name: Load test
+        run: |
+          docker run --rm --network host support-agent:1.0.0 \
+            python scripts/load_test.py --url http://127.0.0.1:8000 \
+            --requests 120 --concurrency 10
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
