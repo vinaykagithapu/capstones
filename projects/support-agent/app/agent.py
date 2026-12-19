@@ -60,7 +60,8 @@ class Agent:
         self.sink = sink
 
     def answer(self, question: str) -> Answer:
-        trace = Trace(question)
+        # The trace is a log: redact direct identifiers before anything is recorded.
+        trace = Trace(redact(question))
         citations: list[str] = []
         tool_results: list[dict[str, Any]] = []
 
