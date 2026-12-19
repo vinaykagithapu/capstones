@@ -1,0 +1,18 @@
+services:
+  support-agent:
+    build: .
+    image: support-agent:1.0.0
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_PROVIDER: fake
+      LLM_MODEL: fake-policy-v1
+      MAX_REFUND_CENTS: "20000"
+      REQUEST_BUDGET_USD: "0.02"
+    volumes:
+      - ./traces:/app/traces
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
