@@ -68,12 +68,16 @@ def test_trace_is_written(agent):
     assert [s["name"] for s in record["spans"]][0] == "guard.input"
     assert record["over_budget"] is False
 
-    # The trace is a log, so the customer's email must never land in it.
+    # The trace is a log, so the customer's email must never land in it —
+    # not in the stored question and not in the tool result inside a span.
     pii_answer = agent.answer("My email is maya@example.com, where is order A-1001?")
     records = [json.loads(line) for line in path.read_text().splitlines()]
     pii_record = next(r for r in records if r["trace_id"] == pii_answer.trace_id)
     assert "maya@example.com" not in pii_record["question"]
     assert "[email]" in pii_record["question"]
+    assert "maya@example.com" not in json.dumps(pii_record)
+    tool_span = next(s for s in pii_record["spans"] if s["name"] == "tool.lookup_order")
+    assert tool_span["attributes"]["result"]["customer"] == "[email]"
 
 
 def test_customer_email_never_appears_in_output(agent):

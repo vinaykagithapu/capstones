@@ -15,6 +15,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
+from .guardrails import redact
+
 # USD per 1M tokens. Fake provider is free; real providers can be filled in.
 PRICES: dict[str, tuple[float, float]] = {
     "fake-policy-v1": (0.0, 0.0),
@@ -108,8 +110,22 @@ class JsonlAppender:
                 handle.write(line + "\n")
 
 
+def _redact_value(value: Any) -> Any:
+    """Mask direct identifiers in every string of a record before it is stored."""
+    if isinstance(value, str):
+        return redact(value)
+    if isinstance(value, dict):
+        return {key: _redact_value(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_redact_value(item) for item in value]
+    return value
+
+
 class TraceSink(JsonlAppender):
-    """Per-request trace records in traces/traces.jsonl."""
+    """Per-request trace records in traces/traces.jsonl (redacted on write)."""
 
     def __init__(self, trace_dir: Path) -> None:
         super().__init__(trace_dir / "traces.jsonl")
+
+    def write(self, record: dict[str, Any]) -> None:
+        super().write(_redact_value(record))

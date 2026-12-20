@@ -90,7 +90,7 @@ tracing, guardrails, metrics, rate limiter, circuit breaker, JSONL sinks).
 ```bash
 docker build -t support-agent:1.0.0 .
 docker run --rm support-agent:1.0.0 python -m pytest -o addopts="" -q
-# 46 passed, 1 warning in 0.78s
+# 46 passed, 1 warning in 0.79s
 # (warning: Starlette's existing httpx deprecation notice for TestClient)
 
 docker run --rm support-agent:1.0.0 python -m evals.run_evals
