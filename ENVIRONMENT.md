@@ -1,14 +1,15 @@
 # Verified environment
 
 This file records the exact platform, runtime, images, packages, commands, and
-outputs behind the verified runs of the `support-agent` LLMOps capstone. If you
+outputs behind the verified runs of the capstone projects in this repository (`mlops/capstone/support-agent` and
+`devops/capstone/checkout-api`). If you
 reproduce the commands from this file, you should get the same results.
 
 Captured: 2026-12-19 (UTC), on the machine where the capstone was built,
 tested, smoke-tested, and load-tested.
 
-Repository: https://github.com/vinaykagithapu/support-agent-capstone
-Guide: https://vinaykagithapu.github.io/docs/capstone/
+Repository: https://github.com/vinaykagithapu/capstones
+Guide: https://vinaykagithapu.github.io/docs/mlops/capstone/support-agent/
 
 ## Host platform
 
@@ -49,10 +50,12 @@ pip install -r requirements.txt
 | Container user | `app` (uid/gid 10001), non-root |
 | Workdir | `/app` |
 | Install method | `python -m pip install --no-cache-dir -r requirements.txt` |
-| App image | `support-agent:1.0.0` |
+| App images | `support-agent:1.0.0` · `checkout-api:1.0.0` |
 | Load-balancer image | `nginx:1.27-alpine` @ `sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10` |
 
 ### Packages (frozen with `pip freeze | sort` in the verified container)
+
+Both projects use the same pinned base image and the same frozen package set:
 
 ```
 annotated-doc==0.0.7
@@ -84,6 +87,9 @@ Everything else in the app is the Python standard library (BM25 retrieval,
 tracing, guardrails, metrics, rate limiter, circuit breaker, JSONL sinks).
 
 ## Verified runs
+
+Run the commands from the project folder (`mlops/capstone/support-agent` or
+`devops/capstone/checkout-api`) unless a path is given.
 
 ### 1. Tests and eval gate
 
@@ -230,16 +236,60 @@ Notes:
   replica and includes requests served by all of them.
 - Smoke test through nginx with 3 replicas also passed (`smoke test passed`).
 
+### 5. checkout-api — tests and live smoke
+
+```bash
+cd devops/capstone/checkout-api
+docker build -t checkout-api:1.0.0 .
+docker run --rm checkout-api:1.0.0 python -m pytest -o addopts="" -q
+# 9 passed, 1 warning in 0.65s
+
+docker run -d --name ca-smoke -p 18001:8000 checkout-api:1.0.0
+BASE_URL=http://127.0.0.1:18001 bash scripts/smoke.sh
+```
+
+Observed:
+
+```
+== create order (idempotent)
+{ "id": "ord_e681f7bfc0", "customer": "maya@example.com", "amount_cents": 4999,
+  "status": "pending", ... }
+replayed: True same id: ord_e681f7bfc0
+
+== declined card returns 402
+HTTP 402 {"error":"card_declined","message":"The card was declined. Try another token."}
+
+== pay then replay (no double charge)
+{ ... "status": "paid", ... }
+replayed: True status: paid
+
+== ship then confirm it cannot be paid again
+status: shipped
+repay HTTP 409 {"error":"already_shipped","message":"shipped orders cannot be paid again"}
+
+== metrics
+checkout_api_errors_total 2
+checkout_api_orders_created_total 1
+checkout_api_payment_retries_total 1
+checkout_api_payments_failed_total 1
+checkout_api_payments_paid_total 1
+checkout_api_requests_total 11
+checkout_api_uptime_seconds 0.3
+
+== smoke test passed
+```
+
 ## Rebuilding this environment yourself
 
 ```bash
-git clone https://github.com/vinaykagithapu/support-agent-capstone.git
-cd support-agent-capstone
+git clone https://github.com/vinaykagithapu/capstones.git
+cd capstones
 docker pull python:3.13-slim@sha256:cf20bb3fefbf62d66eeab943c46dedc1f9258a34420d874a52e6316667b50d2d
-docker build -t support-agent:1.0.0 .
+docker build -t support-agent:1.0.0 mlops/capstone/support-agent
+docker build -t checkout-api:1.0.0 devops/capstone/checkout-api
 ```
 
-The Dockerfile pins that digest in its `FROM` line, so a fresh build in a new
-year still uses Python 3.13.18 with the same pinned package set. If any number
-above differs on your machine, compare your Docker version, base image digest,
-and `pip freeze` first.
+The Dockerfiles in both projects pin that digest in their `FROM` line, so a
+fresh build in a new year still uses Python 3.13.18 with the same pinned package
+set. If any number above differs on your machine, compare your Docker version,
+base image digest, and `pip freeze` first.
