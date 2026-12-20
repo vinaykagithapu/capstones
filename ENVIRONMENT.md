@@ -279,6 +279,12 @@ checkout_api_uptime_seconds 0.3
 == smoke test passed
 ```
 
+## CI runs
+
+| Run | Commit | Jobs |
+| --- | --- | --- |
+| [50583560412](https://github.com/vinaykagithapu/capstones/actions/runs/50583560412) | `958d2b7` — capstones organized by track folder | all three jobs success: `support-agent — tests · evals · live smoke`, `checkout-api — tests + live smoke`, `support-agent — 3 replicas behind nginx + load test` |
+
 ## Rebuilding this environment yourself
 
 ```bash

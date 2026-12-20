@@ -105,6 +105,10 @@ pull request:
 - `checkout-api — tests · live smoke`: build the image, run pytest, start the
   service, run `scripts/smoke.sh`.
 
+Latest verified run:
+[`50583560412`](https://github.com/vinaykagithapu/capstones/actions/runs/50583560412)
+— commit `958d2b7`, all three jobs success.
+
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
