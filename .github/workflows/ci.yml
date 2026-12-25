@@ -88,6 +88,68 @@ jobs:
         if: always()
         run: docker compose down -v
 
+  toolgate:
+    name: toolgate — tests · live smoke · audit · load
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: security/capstone/toolgate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t toolgate:1.0.0 .
+
+      - name: Tests
+        run: docker run --rm toolgate:1.0.0 python -m pytest -o addopts="" -q
+
+      - name: Start service
+        run: |
+          docker run -d --name toolgate -p 8000:8000 -v toolgate-audit:/app/var toolgate:1.0.0
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/readyz >/dev/null 2>&1 && break
+            sleep 1
+          done
+
+      - name: Live smoke (policy, injection, approval, idempotency, audit, metrics)
+        run: BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
+
+      - name: Verify audit chain with the CLI
+        run: docker exec toolgate python -m app.cli verify-audit --path /app/var/audit.jsonl
+
+      - name: Stop service
+        if: always()
+        run: docker rm -f toolgate || true
+
+      - name: Load test (rate limit disabled) and concurrency-safe audit verification
+        run: |
+          docker run -d --name toolgate-load -p 8000:8000 \
+            -e TOOLGATE_RATE_LIMIT_PER_MINUTE=0 toolgate:1.0.0
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/readyz >/dev/null 2>&1 && break
+            sleep 1
+          done
+          python3 scripts/load_test.py --url http://127.0.0.1:8000 --requests 120 --concurrency 10
+          docker exec toolgate-load python -m app.cli verify-audit --path /app/var/audit.jsonl
+
+      - name: Stop load service
+        if: always()
+        run: docker rm -f toolgate-load || true
+
+      - name: Hardened Compose smoke
+        run: |
+          PORT=8001 docker compose up -d --build
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8001/readyz >/dev/null 2>&1 && break
+            sleep 1
+          done
+          BASE_URL=http://127.0.0.1:8001 bash scripts/smoke.sh
+          docker compose exec -T toolgate python -m app.cli verify-audit --path /app/var/audit.jsonl
+
+      - name: Compose down
+        if: always()
+        run: docker compose down -v
+
   checkout-api:
     name: checkout-api — tests + live smoke
     runs-on: ubuntu-latest

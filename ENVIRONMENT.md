@@ -1,15 +1,20 @@
 # Verified environment
 
 This file records the exact platform, runtime, images, packages, commands, and
-outputs behind the verified runs of the capstone projects in this repository (`mlops/capstone/support-agent` and
-`devops/capstone/checkout-api`). If you
-reproduce the commands from this file, you should get the same results.
+outputs behind the verified runs of the capstone projects in this repository
+(`mlops/capstone/support-agent`, `devops/capstone/checkout-api`, and
+`security/capstone/toolgate`). If you reproduce the commands from this file,
+you should get the same results.
 
 Captured: 2026-12-19 (UTC), on the machine where the capstone was built,
-tested, smoke-tested, and load-tested.
+tested, smoke-tested, and load-tested. `toolgate` was verified on the same host
+and runtime on 2026-12-25 (UTC).
 
 Repository: https://github.com/vinaykagithapu/capstones
-Guide: https://vinaykagithapu.github.io/docs/mlops/capstone/support-agent/
+Guides:
+- https://vinaykagithapu.github.io/docs/mlops/capstone/support-agent/
+- https://vinaykagithapu.github.io/docs/devops/capstone/checkout-api/
+- https://vinaykagithapu.github.io/docs/security/capstone/toolgate/
 
 ## Host platform
 
@@ -50,12 +55,13 @@ pip install -r requirements.txt
 | Container user | `app` (uid/gid 10001), non-root |
 | Workdir | `/app` |
 | Install method | `python -m pip install --no-cache-dir -r requirements.txt` |
-| App images | `support-agent:1.0.0` · `checkout-api:1.0.0` |
+| App images | `support-agent:1.0.0` · `checkout-api:1.0.0` · `toolgate:1.0.0` |
 | Load-balancer image | `nginx:1.27-alpine` @ `sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10` |
 
 ### Packages (frozen with `pip freeze | sort` in the verified container)
 
-Both projects use the same pinned base image and the same frozen package set:
+All three projects use the same pinned base image and the same frozen package
+set:
 
 ```
 annotated-doc==0.0.7
@@ -88,8 +94,9 @@ tracing, guardrails, metrics, rate limiter, circuit breaker, JSONL sinks).
 
 ## Verified runs
 
-Run the commands from the project folder (`mlops/capstone/support-agent` or
-`devops/capstone/checkout-api`) unless a path is given.
+Run the commands from the project folder (`mlops/capstone/support-agent`,
+`devops/capstone/checkout-api`, or `security/capstone/toolgate`) unless a path
+is given.
 
 ### 1. Tests and eval gate
 
@@ -279,6 +286,148 @@ checkout_api_uptime_seconds 0.3
 == smoke test passed
 ```
 
+### 6. toolgate — tests, live smoke, hardened Compose, load test
+
+Verified 2026-12-25 on the same host and frozen package set.
+
+```bash
+cd security/capstone/toolgate
+docker build -t toolgate:1.0.0 .
+docker run --rm toolgate:1.0.0 python -m pytest -o addopts="" -q
+# 63 passed, 1 warning in 0.68s
+# (warning: Starlette's existing httpx deprecation notice for TestClient)
+
+docker run -d --name toolgate-smoke -p 8000:8000 \
+  -v toolgate-smoke-audit:/app/var toolgate:1.0.0
+for i in $(seq 1 20); do
+  curl -fsS http://127.0.0.1:8000/readyz >/dev/null 2>&1 && break; sleep 0.5
+done
+BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
+docker exec toolgate-smoke python -m app.cli verify-audit --path /app/var/audit.jsonl
+```
+
+Observed smoke output:
+
+```
+== health and readiness
+{"status":"ok","service":"toolgate","version":"1.0.0"}
+{"status":"ready","orders":6,"tools":2,"audit_events":0,"max_auto_refund_cents":20000}
+
+== unauthenticated call is rejected
+ok   missing API key -> HTTP 401
+
+== lookup order returns minimised data
+ok   lookup_order -> HTTP 200
+order: A-1001 status: shipped remaining_cents: 4999
+
+== readonly agent cannot draft refunds
+ok   scope_missing -> HTTP 403
+error: scope_missing
+
+== prompt injection in arguments is blocked
+ok   untrusted_instruction_detected -> HTTP 400
+error: untrusted_instruction_detected
+
+== small refund executes inside the auto cap
+ok   auto-approved refund -> HTTP 200
+draft: rfnd_2014693224bb requires_human: False redacted_reason: sole separated; contact [REDACTED_EMAIL]
+
+== idempotent replay does not reserve twice
+ok   replayed refund -> HTTP 200
+replayed: True same call_id preserved
+
+== refund above the auto cap waits for human approval
+ok   pending approval -> HTTP 202
+approval id: apr_ab69a060e6ed
+
+== approver can inspect the pending approval
+ok   approval detail -> HTTP 200
+pending: apr_ab69a060e6ed order: A-1006 amount_cents: 21000 expires_at: 2026-12-25T10:45:12.276Z
+
+== approver executes the held refund
+ok   approved refund -> HTTP 200
+approved: apr_ab69a060e6ed draft: rfnd_75353fde7f6c
+
+== second decision on the same approval is rejected
+ok   approval_already_decided -> HTTP 409
+
+== audit chain verifies over HTTP
+ok   audit verify -> HTTP 200
+audit ok: True events: 7 head: f331f7db5a9a03f4...
+
+== metrics expose decisions and blocks
+toolgate_requests_total 15
+toolgate_tool_calls_total 6
+toolgate_auth_failures_total 1
+toolgate_injection_blocks_total 1
+toolgate_idempotency_replays_total 1
+toolgate_audit_events_total 7
+toolgate_build_info{version="1.0.0"} 1
+
+== smoke test passed
+```
+
+CLI audit verification inside the same container:
+
+```json
+{
+  "ok": true,
+  "events": 7,
+  "head_hash": "f331f7db5a9a03f4a2689efd6775ea9e58ac0246d5f421492863ba6852375969",
+  "error": null
+}
+```
+
+Container checks: `uid=10001(app) gid=10001(app) groups=10001(app)`; audit log
+contains `[REDACTED_EMAIL]` and no raw `maya@example.com`; 7 lines, 3453 bytes
+(measured on the earlier identical smoke run).
+
+#### Hardened Compose
+
+```bash
+docker compose up -d --build
+BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
+docker compose exec -T toolgate python -m app.cli verify-audit --path /app/var/audit.jsonl
+docker compose down -v
+```
+
+Observed: `smoke test passed`, audit `ok: true`, events `7`, head
+`4c11b4cdb32b7250131e822fbb1644286e6e8458236db7f0935df4a152c6adc1`.
+Container inspection:
+`user=app cap_drop=[ALL] readonly=true no_new_privs=no-new-privileges:true`.
+
+#### Load test with concurrency-safe audit verification
+
+```bash
+docker run -d --name toolgate-load -p 8000:8000 \
+  -e TOOLGATE_RATE_LIMIT_PER_MINUTE=0 toolgate:1.0.0
+python3 scripts/load_test.py --url http://127.0.0.1:8000 --requests 120 --concurrency 10
+docker exec toolgate-load python -m app.cli verify-audit --path /app/var/audit.jsonl
+```
+
+```json
+{
+  "requests": 120,
+  "concurrency": 10,
+  "status_counts": {
+    "200": 120
+  },
+  "elapsed_s": 0.29,
+  "rps": 414.3,
+  "mean_ms": 23.05,
+  "p95_ms": 44.29,
+  "max_ms": 68.56,
+  "audit_ok": true,
+  "audit_events": 120
+}
+```
+
+CLI verify: `ok: true`, `events: 120`, head
+`d357af520ef4dc5d202f012dbbd60fc436541297a450dbb6c7e9ad76fc1615b5`.
+A pytest concurrency test also runs 12 threads reserving refunds on A-1001:
+exactly 3 succeed, reserved balance is 4500 cents, and the 12-event chain
+verifies.
+
 ## CI runs
 
 | Run | Commit | Jobs |
@@ -293,9 +442,10 @@ cd capstones
 docker pull python:3.13-slim@sha256:cf20bb3fefbf62d66eeab943c46dedc1f9258a34420d874a52e6316667b50d2d
 docker build -t support-agent:1.0.0 mlops/capstone/support-agent
 docker build -t checkout-api:1.0.0 devops/capstone/checkout-api
+docker build -t toolgate:1.0.0 security/capstone/toolgate
 ```
 
-The Dockerfiles in both projects pin that digest in their `FROM` line, so a
+The Dockerfiles in all three projects pin that digest in their `FROM` line, so a
 fresh build in a new year still uses Python 3.13.18 with the same pinned package
 set. If any number above differs on your machine, compare your Docker version,
 base image digest, and `pip freeze` first.

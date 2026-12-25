@@ -1,0 +1,36 @@
+services:
+  toolgate:
+    build: .
+    image: toolgate:1.0.0
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      # Demo-only defaults. Inject real secrets in production.
+      TOOLGATE_AGENT_KEYS: ${TOOLGATE_AGENT_KEYS:-}
+      TOOLGATE_APPROVER_KEY: ${TOOLGATE_APPROVER_KEY:-tg_approver_demo}
+      TOOLGATE_AUDIT_LOG: /app/var/audit.jsonl
+      TOOLGATE_RATE_LIMIT_PER_MINUTE: ${TOOLGATE_RATE_LIMIT_PER_MINUTE:-60}
+      TOOLGATE_RATE_LIMIT_BURST: ${TOOLGATE_RATE_LIMIT_BURST:-30}
+      TOOLGATE_MAX_AUTO_REFUND_CENTS: ${TOOLGATE_MAX_AUTO_REFUND_CENTS:-20000}
+      TOOLGATE_HARD_MAX_REFUND_CENTS: ${TOOLGATE_HARD_MAX_REFUND_CENTS:-1000000}
+      TOOLGATE_APPROVAL_TTL_SECONDS: ${TOOLGATE_APPROVAL_TTL_SECONDS:-900}
+      TOOLGATE_MAX_BODY_BYTES: ${TOOLGATE_MAX_BODY_BYTES:-8192}
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - audit:/app/var
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  audit:
