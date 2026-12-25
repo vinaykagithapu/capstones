@@ -19,10 +19,11 @@ capstones/
 │   └── capstone/
 │       └── toolgate/               # Security capstone (policy gateway)
 ├── ai-tools/
-│   └── capstone/                   # AI Tools capstones live here
+│   └── capstone/
+│       └── modelmux/               # AI Tools capstone (model gateway)
 ├── ENVIRONMENT.md                  # exact verified platform and outputs
 ├── LICENSE
-└── .github/workflows/ci.yml        # tests, evals, live smoke, 3-replica scale, toolgate job
+└── .github/workflows/ci.yml        # tests, evals, live smoke, 3-replica scale, toolgate + modelmux jobs
 ```
 
 `<track>/capstone/<project>/` is the convention. To add a project, create its
@@ -36,6 +37,7 @@ site's capstone folder for that track links to the same structure.
 | MLOps / LLMOps | **support-agent** | [`mlops/capstone/support-agent`](mlops/capstone/support-agent) | [7-stage guide](https://vinaykagithapu.github.io/docs/mlops/capstone/support-agent/) | 46 tests, 29/29 evals, live smoke, auth/rate-limit/outage checks, 3-replica load test |
 | DevOps | **checkout-api** | [`devops/capstone/checkout-api`](devops/capstone/checkout-api) | [capstone page](https://vinaykagithapu.github.io/docs/devops/capstone/checkout-api/) | 9 tests, live HTTP smoke (idempotency, 402 retry, no double charge, 409 shipped) |
 | Security | **toolgate** | [`security/capstone/toolgate`](security/capstone/toolgate) | [capstone page](https://vinaykagithapu.github.io/docs/security/capstone/toolgate/) | 63 tests, live HTTP smoke (auth, scopes, injection block, PII redaction, $200 cap, human approval, idempotency, audit verify), hardened Compose, 120-request load test at 414 req/s with 120 valid audit events |
+| AI Tools | **modelmux** | [`ai-tools/capstone/modelmux`](ai-tools/capstone/modelmux) | [capstone page](https://vinaykagithapu.github.io/docs/ai-tools/capstone/modelmux/) | 129 tests, 15/15 routing/policy evals, live HTTP smoke (hashed keys, scopes, fallbacks, circuit breaker, integer-cent budgets, cache, SSE streaming, prompt-hash traces, metrics), hardened Compose, 120-request load test at 400.9 req/s with 120 cents spent and 120 trace events |
 
 Track capstone landing pages:
 [MLOps](https://vinaykagithapu.github.io/docs/mlops/capstone/) ·
@@ -106,13 +108,39 @@ BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
 docker compose down -v
 ```
 
+## Quick start: modelmux (AI Tools)
+
+```bash
+cd capstones/ai-tools/capstone/modelmux
+
+docker build -t modelmux:1.0.0 .
+docker run --rm modelmux:1.0.0 python -m pytest -o addopts="" -q
+docker run --rm modelmux:1.0.0 python -m evals.run_evals
+docker run -d --name modelmux-smoke -p 8000:8000 \
+  -v modelmux-smoke-traces:/app/var modelmux:1.0.0
+for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/readyz >/dev/null 2>&1 && break; sleep 0.5; done
+BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
+docker exec modelmux-smoke python -m app.cli routes
+docker exec modelmux-smoke python -m app.cli summary --path /app/var/traces.jsonl
+docker rm -f modelmux-smoke && docker volume rm modelmux-smoke-traces
+```
+
+Hardened Compose (non-root, read-only root filesystem, all capabilities
+dropped, `no-new-privileges`):
+
+```bash
+PORT=8001 docker compose up -d --build
+BASE_URL=http://127.0.0.1:8001 bash scripts/smoke.sh
+docker compose down -v
+```
+
 ## No Docker?
 
-All three projects include a `Makefile` and pinned `requirements.txt`. With
+All four projects include a `Makefile` and pinned `requirements.txt`. With
 Python 3.11+ and `python3-venv`:
 
 ```bash
-cd security/capstone/toolgate   # or mlops/... / devops/...
+cd security/capstone/toolgate   # or mlops/... / devops/... / ai-tools/...
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest
@@ -134,6 +162,10 @@ pull request:
   pytest checks, run the live smoke and CLI audit verification, run the
   120-request load test with audit verification, then smoke the hardened
   Compose deployment.
+- `modelmux — tests · evals · live smoke · load`: build the image, run 129
+  pytest checks, run the 15-case routing/policy eval gate, run the live smoke,
+  CLI route listing and trace summary, run the 120-request load test with
+  ledger/trace verification, then smoke the hardened Compose deployment.
 
 Latest verified run:
 [`51771153323`](https://github.com/vinaykagithapu/capstones/actions/runs/51771153323)

@@ -1,0 +1,65 @@
+{
+  "providers": {
+    "orbit": {
+      "type": "fake",
+      "fail_marker": "[[fail:orbit]]",
+      "models": {
+        "orbit-pro": {
+          "input_cents_per_mtok": 300,
+          "output_cents_per_mtok": 1500,
+          "default_max_tokens": 256
+        },
+        "orbit-lite": {
+          "input_cents_per_mtok": 25,
+          "output_cents_per_mtok": 125,
+          "default_max_tokens": 128
+        }
+      }
+    },
+    "tessera": {
+      "type": "fake",
+      "fail_marker": "[[fail:tessera]]",
+      "models": {
+        "tessera-reason": {
+          "input_cents_per_mtok": 500,
+          "output_cents_per_mtok": 2500,
+          "default_max_tokens": 256
+        },
+        "tessera-lite": {
+          "input_cents_per_mtok": 50,
+          "output_cents_per_mtok": 200,
+          "default_max_tokens": 128
+        }
+      }
+    },
+    "local": {
+      "type": "fake",
+      "fail_marker": "[[fail:local]]",
+      "models": {
+        "local-small": {
+          "input_cents_per_mtok": 0,
+          "output_cents_per_mtok": 0,
+          "default_max_tokens": 128
+        }
+      }
+    }
+  },
+  "aliases": {
+    "coding": [
+      {"provider": "orbit", "model": "orbit-pro"},
+      {"provider": "tessera", "model": "tessera-reason"},
+      {"provider": "local", "model": "local-small"}
+    ],
+    "fast": [
+      {"provider": "orbit", "model": "orbit-lite"},
+      {"provider": "local", "model": "local-small"}
+    ],
+    "reasoning": [
+      {"provider": "tessera", "model": "tessera-reason"},
+      {"provider": "orbit", "model": "orbit-pro"}
+    ],
+    "local": [
+      {"provider": "local", "model": "local-small"}
+    ]
+  }
+}

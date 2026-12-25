@@ -1,0 +1,335 @@
+[
+  {
+    "id": "route-coding-default",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "coding",
+          "messages": [{"role": "user", "content": "write a parser"}],
+          "temperature": 0
+        },
+        "expect": {
+          "status": 200,
+          "provider": "orbit",
+          "model": "orbit-pro",
+          "alias": "coding",
+          "fallback_used": false,
+          "cached": false,
+          "cost_cents": 1,
+          "text_contains": ["[orbit/orbit-pro]"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "route-fast-default",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "fast",
+          "messages": [{"role": "user", "content": "summarize this"}],
+          "temperature": 0
+        },
+        "expect": {
+          "status": 200,
+          "provider": "orbit",
+          "model": "orbit-lite",
+          "alias": "fast",
+          "fallback_used": false,
+          "cost_cents": 1,
+          "text_contains": ["[orbit/orbit-lite]"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "route-reasoning-default",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "reasoning",
+          "messages": [{"role": "user", "content": "prove a loop invariant"}],
+          "temperature": 0
+        },
+        "expect": {
+          "status": 200,
+          "provider": "tessera",
+          "model": "tessera-reason",
+          "alias": "reasoning",
+          "fallback_used": false,
+          "cost_cents": 1,
+          "text_contains": ["[tessera/tessera-reason]"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "route-local-free",
+    "steps": [
+      {
+        "key": "mm_agent_local_demo",
+        "body": {
+          "model": "local",
+          "messages": [{"role": "user", "content": "private local note"}],
+          "temperature": 0
+        },
+        "expect": {
+          "status": 200,
+          "provider": "local",
+          "model": "local-small",
+          "alias": "local",
+          "fallback_used": false,
+          "cost_cents": 0,
+          "text_contains": ["[local/local-small]"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "fallback-on-primary-failure",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "fast",
+          "messages": [{"role": "user", "content": "fast [[fail:orbit]] fallback"}],
+          "temperature": 0
+        },
+        "expect": {
+          "status": 200,
+          "provider": "local",
+          "model": "local-small",
+          "alias": "fast",
+          "fallback_used": true,
+          "cached": false,
+          "cost_cents": 0,
+          "text_contains": ["[local/local-small]"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "all-providers-failed",
+    "steps": [
+      {
+        "key": "mm_agent_local_demo",
+        "body": {
+          "model": "local",
+          "messages": [{"role": "user", "content": "local [[fail:local]]"}],
+          "temperature": 0.5
+        },
+        "expect": {"status": 503, "error": "all_providers_failed"}
+      }
+    ]
+  },
+  {
+    "id": "scope-denied",
+    "steps": [
+      {
+        "key": "mm_agent_local_demo",
+        "body": {
+          "model": "coding",
+          "messages": [{"role": "user", "content": "not allowed"}]
+        },
+        "expect": {"status": 403, "error": "model_scope_denied"}
+      }
+    ]
+  },
+  {
+    "id": "unknown-alias",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "no-such-alias",
+          "messages": [{"role": "user", "content": "hello"}]
+        },
+        "expect": {"status": 404, "error": "model_not_found"}
+      }
+    ]
+  },
+  {
+    "id": "budget-exhausted",
+    "steps": [
+      {
+        "key": "mm_agent_probe_demo",
+        "body": {
+          "model": "fast",
+          "messages": [{"role": "user", "content": "first budget call"}],
+          "temperature": 0.5
+        },
+        "expect": {"status": 200, "cost_cents": 1, "cached": false}
+      },
+      {
+        "key": "mm_agent_probe_demo",
+        "body": {
+          "model": "fast",
+          "messages": [{"role": "user", "content": "second budget call"}],
+          "temperature": 0.5
+        },
+        "expect": {"status": 402, "error": "budget_exceeded"}
+      }
+    ]
+  },
+  {
+    "id": "cache-hit",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "coding",
+          "messages": [{"role": "user", "content": "cache this answer"}],
+          "temperature": 0
+        },
+        "expect": {"status": 200, "cached": false, "cost_cents": 1}
+      },
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "coding",
+          "messages": [{"role": "user", "content": "cache this answer"}],
+          "temperature": 0
+        },
+        "expect": {
+          "status": 200,
+          "provider": "orbit",
+          "model": "orbit-pro",
+          "cached": true,
+          "cost_cents": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cache-isolated-by-identity",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "fast",
+          "messages": [{"role": "user", "content": "tenant cache probe"}],
+          "temperature": 0
+        },
+        "expect": {"status": 200, "cached": false, "cost_cents": 1}
+      },
+      {
+        "key": "mm_agent_probe_demo",
+        "body": {
+          "model": "fast",
+          "messages": [{"role": "user", "content": "tenant cache probe"}],
+          "temperature": 0
+        },
+        "expect": {"status": 200, "cached": false, "cost_cents": 1}
+      }
+    ]
+  },
+  {
+    "id": "cache-bypass-nonzero-temperature",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "fast",
+          "messages": [{"role": "user", "content": "sampling request"}],
+          "temperature": 0.4
+        },
+        "expect": {"status": 200, "cached": false, "cost_cents": 1}
+      },
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "fast",
+          "messages": [{"role": "user", "content": "sampling request"}],
+          "temperature": 0.4
+        },
+        "expect": {"status": 200, "cached": false, "cost_cents": 1}
+      }
+    ]
+  },
+  {
+    "id": "privacy-trace-prompt-digest",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "body": {
+          "model": "coding",
+          "messages": [
+            {"role": "user", "content": "Email maya@example.com about order A-1001"}
+          ],
+          "temperature": 0
+        },
+        "expect": {"status": 200}
+      }
+    ],
+    "trace_excludes": ["maya@example.com", "order A-1001"],
+    "trace_contains": ["\"prompt_sha256\"", "\"attempt_count\":1"]
+  },
+  {
+    "id": "circuit-opens",
+    "steps": [
+      {
+        "key": "mm_agent_local_demo",
+        "body": {
+          "model": "local",
+          "messages": [{"role": "user", "content": "local [[fail:local]]"}],
+          "temperature": 0.5
+        },
+        "expect": {"status": 503, "error": "all_providers_failed"}
+      },
+      {
+        "key": "mm_agent_local_demo",
+        "body": {
+          "model": "local",
+          "messages": [{"role": "user", "content": "local [[fail:local]]"}],
+          "temperature": 0.5
+        },
+        "expect": {"status": 503, "error": "all_providers_failed"}
+      },
+      {
+        "key": "mm_agent_local_demo",
+        "body": {
+          "model": "local",
+          "messages": [{"role": "user", "content": "local [[fail:local]]"}],
+          "temperature": 0.5
+        },
+        "expect": {"status": 503, "error": "all_providers_failed"}
+      },
+      {
+        "key": "mm_agent_local_demo",
+        "body": {
+          "model": "local",
+          "messages": [{"role": "user", "content": "local healthy"}],
+          "temperature": 0.5
+        },
+        "expect": {"status": 503, "error": "all_providers_unavailable"}
+      }
+    ]
+  },
+  {
+    "id": "streaming-sse",
+    "steps": [
+      {
+        "key": "mm_agent_build_demo",
+        "stream": true,
+        "body": {
+          "model": "fast",
+          "messages": [{"role": "user", "content": "stream a haiku"}],
+          "stream": true
+        },
+        "expect": {
+          "status": 200,
+          "provider": "orbit",
+          "model": "orbit-lite",
+          "fallback_used": false,
+          "cost_cents": 1,
+          "sse_ends_done": true,
+          "sse_contains": ["\"chat.completion.chunk\"", "data: [DONE]"],
+          "text_contains": ["[orbit/orbit-lite]"]
+        }
+      }
+    ]
+  }
+]
