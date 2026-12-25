@@ -2,19 +2,20 @@
 
 This file records the exact platform, runtime, images, packages, commands, and
 outputs behind the verified runs of the capstone projects in this repository
-(`mlops/capstone/support-agent`, `devops/capstone/checkout-api`, and
-`security/capstone/toolgate`). If you reproduce the commands from this file,
-you should get the same results.
+(`mlops/capstone/support-agent`, `devops/capstone/checkout-api`,
+`security/capstone/toolgate`, and `ai-tools/capstone/modelmux`). If you
+reproduce the commands from this file, you should get the same results.
 
 Captured: 2026-12-19 (UTC), on the machine where the capstone was built,
-tested, smoke-tested, and load-tested. `toolgate` was verified on the same host
-and runtime on 2026-12-25 (UTC).
+tested, smoke-tested, and load-tested. `toolgate` and `modelmux` were verified
+on the same host and runtime on 2026-12-25 (UTC).
 
 Repository: https://github.com/vinaykagithapu/capstones
 Guides:
 - https://vinaykagithapu.github.io/docs/mlops/capstone/support-agent/
 - https://vinaykagithapu.github.io/docs/devops/capstone/checkout-api/
 - https://vinaykagithapu.github.io/docs/security/capstone/toolgate/
+- https://vinaykagithapu.github.io/docs/ai-tools/capstone/modelmux/
 
 ## Host platform
 
@@ -55,12 +56,12 @@ pip install -r requirements.txt
 | Container user | `app` (uid/gid 10001), non-root |
 | Workdir | `/app` |
 | Install method | `python -m pip install --no-cache-dir -r requirements.txt` |
-| App images | `support-agent:1.0.0` · `checkout-api:1.0.0` · `toolgate:1.0.0` |
+| App images | `support-agent:1.0.0` · `checkout-api:1.0.0` · `toolgate:1.0.0` · `modelmux:1.0.0` |
 | Load-balancer image | `nginx:1.27-alpine` @ `sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10` |
 
 ### Packages (frozen with `pip freeze | sort` in the verified container)
 
-All three projects use the same pinned base image and the same frozen package
+All four projects use the same pinned base image and the same frozen package
 set:
 
 ```
@@ -95,8 +96,8 @@ tracing, guardrails, metrics, rate limiter, circuit breaker, JSONL sinks).
 ## Verified runs
 
 Run the commands from the project folder (`mlops/capstone/support-agent`,
-`devops/capstone/checkout-api`, or `security/capstone/toolgate`) unless a path
-is given.
+`devops/capstone/checkout-api`, `security/capstone/toolgate`, or
+`ai-tools/capstone/modelmux`) unless a path is given.
 
 ### 1. Tests and eval gate
 
@@ -428,6 +429,203 @@ A pytest concurrency test also runs 12 threads reserving refunds on A-1001:
 exactly 3 succeed, reserved balance is 4500 cents, and the 12-event chain
 verifies.
 
+### 7. modelmux — tests, evals, live smoke, hardened Compose, load test
+
+Verified 2026-12-25 on the same host and frozen package set.
+
+```bash
+cd ai-tools/capstone/modelmux
+docker build -t modelmux:1.0.0 .
+docker run --rm modelmux:1.0.0 python -m pytest -o addopts="" -q
+# 129 passed, 1 warning in 1.13s
+# (warning: Starlette's existing httpx deprecation notice for TestClient)
+
+docker run --rm modelmux:1.0.0 python -m evals.run_evals
+# PASS for all 15 routing/policy cases
+# 15/15 passed (100%) — report: /app/evals/report.json
+
+docker run -d --name modelmux-smoke -p 8000:8000 \
+  -v modelmux-smoke-traces:/app/var modelmux:1.0.0
+for i in $(seq 1 30); do
+  curl -fsS http://127.0.0.1:8000/readyz >/dev/null 2>&1 && break; sleep 0.5
+done
+BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
+docker exec modelmux-smoke python -m app.cli routes
+docker exec modelmux-smoke python -m app.cli summary --path /app/var/traces.jsonl
+```
+
+Observed smoke output (trimmed to the assertions and key lines):
+
+```
+== health and readiness
+{"status":"ok","service":"modelmux","version":"1.0.0"}
+ready: ['coding', 'fast', 'reasoning', 'local'] providers: ['orbit', 'tessera', 'local'] identities: 3
+
+== unauthenticated call is rejected with an OpenAI-style envelope
+ok   missing API key -> HTTP 401
+error: unauthorized request_id: req_aec3cbddff73
+
+== models lists only the aliases scoped to the key
+ok   edge models -> HTTP 200
+edge aliases: ['local']
+
+== coding alias routes to the primary provider
+ok   coding primary -> HTTP 200
+route: orbit/orbit-pro cost_cents: 1 attempts: 1
+
+== identical temperature-0 request is served from cache at zero cost
+ok   coding cache hit -> HTTP 200
+cache hit: cached: True cost_cents: 0
+
+== X-ModelMux-No-Cache bypasses the cache
+ok   coding cache bypass -> HTTP 200
+cache bypass: cached: False cost_cents: 1
+
+== primary failure falls back along the alias route
+ok   fallback to local -> HTTP 200
+fallback: local/local-small attempts: 2 cost_cents: 0
+
+== streaming returns SSE chunks and a final usage chunk
+ok   streaming SSE -> HTTP 200
+stream: chunks: 6 content: [orbit/orbit-lite] stream a tiny poem cost_cents: 1
+
+== reasoning alias routes to tessera
+ok   reasoning primary -> HTTP 200
+route: tessera/tessera-reason
+
+== scope denial is explicit
+ok   model_scope_denied -> HTTP 403
+
+== validation rejects unsupported parameters
+ok   unsupported parameter -> HTTP 400
+error: invalid_request
+
+== daily budget rejects the probe after its one-cent budget
+ok   probe within budget -> HTTP 200
+ok   budget_exceeded -> HTTP 402
+budget: 1 / 1 remaining: 0
+
+== usage and request traces are visible to the owning identity
+ok   probe usage -> HTTP 200
+usage: probe spent_cents: 1 remaining_cents: 0
+ok   trace detail -> HTTP 200
+trace: smoke-coding-primary outcome: success prompt_sha256: 7e5eec0470d34be1...
+ok   cross-identity usage denied -> HTTP 403
+ok   admin usage -> HTTP 200
+admin identities: ['builder', 'edge', 'probe']
+
+== circuit breaker opens after repeated provider failures
+ok   local provider failure 1 -> HTTP 503
+ok   local provider failure 2 -> HTTP 503
+ok   local provider failure 3 -> HTTP 503
+ok   circuit open rejects fast -> HTTP 503
+circuit: all_providers_unavailable
+
+== metrics expose counters and circuit state
+modelmux_requests_total 25
+modelmux_chat_requests_total{outcome="all_providers_failed"} 3
+modelmux_chat_requests_total{outcome="all_providers_unavailable"} 1
+modelmux_chat_requests_total{outcome="budget_exceeded"} 1
+modelmux_chat_requests_total{outcome="cached"} 1
+modelmux_chat_requests_total{outcome="invalid_request"} 1
+modelmux_chat_requests_total{outcome="model_scope_denied"} 1
+modelmux_chat_requests_total{outcome="success"} 6
+modelmux_auth_failures_total 1
+modelmux_budget_rejections_total 1
+modelmux_cache_hits_total 1
+modelmux_fallbacks_total 1
+modelmux_provider_circuit_open{provider="local"} 1
+modelmux_provider_circuit_open{provider="orbit"} 0
+modelmux_provider_circuit_open{provider="tessera"} 0
+modelmux_build_info{version="1.0.0"} 1
+
+== smoke test passed
+```
+
+CLI routes in the same container:
+
+```
+ALIAS          ROUTES (in/out $ per 1M tokens, default max_tokens)
+coding         orbit/orbit-pro ($3.00/$15.00 per M, max 256) -> tessera/tessera-reason ($5.00/$25.00 per M, max 256) -> local/local-small ($0.00/$0.00 per M, max 128)
+fast           orbit/orbit-lite ($0.25/$1.25 per M, max 128) -> local/local-small ($0.00/$0.00 per M, max 128)
+reasoning      tessera/tessera-reason ($5.00/$25.00 per M, max 256) -> orbit/orbit-pro ($3.00/$15.00 per M, max 256)
+local          local/local-small ($0.00/$0.00 per M, max 128)
+```
+
+CLI trace summary:
+
+```
+trace: /app/var/traces.jsonl
+requests: 13 (cached: 1, fallbacks: 1, errors: 6)
+tokens: prompt 67 · completion 71 · total 138
+cost: 5 cents ($0.05)
+outcomes: all_providers_failed=3 all_providers_unavailable=1 budget_exceeded=1 cached=1 model_scope_denied=1 success=6
+by alias:
+  coding         requests=4 cost_cents=2 errors=1
+  fast           requests=4 cost_cents=2 errors=1
+  local          requests=4 cost_cents=0 errors=4
+  reasoning      requests=1 cost_cents=1 errors=0
+by provider:
+  local          requests=1 cost_cents=0 errors=0
+  none           requests=6 cost_cents=0 errors=6
+  orbit          requests=5 cost_cents=4 errors=0
+  tessera        requests=1 cost_cents=1 errors=0
+```
+
+Container and trace checks: `uid=10001(app) gid=10001(app) groups=10001(app)`;
+trace file has 13 lines / 6958 bytes; keys include `prompt_sha256`,
+`prompt_tokens`, `completion_tokens`, `cost_cents`, `attempts`, `outcome`; none
+of the prompt strings (`parser`, `poem`, `probe one`, `local healthy`) appear
+anywhere in the JSONL.
+
+#### Hardened Compose
+
+```bash
+PORT=8001 docker compose up -d --build
+BASE_URL=http://127.0.0.1:8001 bash scripts/smoke.sh
+docker compose exec -T modelmux python -m app.cli summary --path /app/var/traces.jsonl
+docker compose down -v
+```
+
+Observed: `smoke test passed`; CLI summary `requests: 13 (cached: 1, fallbacks:
+1, errors: 6)`, `cost: 5 cents ($0.05)`; container inspection
+`user=app cap_drop=[ALL] readonly=true no_new_privs=[no-new-privileges:true] init=true`.
+
+#### Load test with ledger and trace verification
+
+```bash
+docker run -d --name modelmux-load -p 8000:8000 \
+  -e MODELMUX_RATE_LIMIT_PER_MINUTE=0 modelmux:1.0.0
+python3 scripts/load_test.py --url http://127.0.0.1:8000 --requests 120 --concurrency 10
+docker exec modelmux-load python -m app.cli summary --path /app/var/traces.jsonl
+docker rm -f modelmux-load
+```
+
+```json
+{
+  "requests": 120,
+  "concurrency": 10,
+  "status_counts": {
+    "200": 120
+  },
+  "elapsed_s": 0.299,
+  "rps": 400.9,
+  "mean_ms": 23.58,
+  "p95_ms": 39.25,
+  "max_ms": 54.35,
+  "spent_cents": 120,
+  "budget_cents": 500,
+  "reserved_cents": 0,
+  "trace_events": 120
+}
+```
+
+Load test printed `load test passed`; CLI summary: `requests: 120 (cached: 0,
+fallbacks: 0, errors: 0)`, `tokens: prompt 960 · completion 1080 · total 2040`,
+`cost: 120 cents ($1.20)`, `outcomes: success=120`. A pytest concurrency test
+also runs 40 threads reserving one cent against a 10-cent budget: exactly 10
+succeed, spent is 10 cents, reserved is 0.
+
 ## CI runs
 
 | Run | Commit | Jobs |
@@ -444,9 +642,10 @@ docker pull python:3.13-slim@sha256:cf20bb3fefbf62d66eeab943c46dedc1f9258a34420d
 docker build -t support-agent:1.0.0 mlops/capstone/support-agent
 docker build -t checkout-api:1.0.0 devops/capstone/checkout-api
 docker build -t toolgate:1.0.0 security/capstone/toolgate
+docker build -t modelmux:1.0.0 ai-tools/capstone/modelmux
 ```
 
-The Dockerfiles in all three projects pin that digest in their `FROM` line, so a
+The Dockerfiles in all four projects pin that digest in their `FROM` line, so a
 fresh build in a new year still uses Python 3.13.18 with the same pinned package
 set. If any number above differs on your machine, compare your Docker version,
 base image digest, and `pip freeze` first.
