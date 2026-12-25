@@ -16,12 +16,13 @@ capstones/
 │   └── capstone/
 │       └── checkout-api/           # DevOps capstone
 ├── security/
-│   └── capstone/                   # Security capstones live here
+│   └── capstone/
+│       └── toolgate/               # Security capstone (policy gateway)
 ├── ai-tools/
 │   └── capstone/                   # AI Tools capstones live here
 ├── ENVIRONMENT.md                  # exact verified platform and outputs
 ├── LICENSE
-└── .github/workflows/ci.yml        # tests, evals, live smoke, 3-replica scale job
+└── .github/workflows/ci.yml        # tests, evals, live smoke, 3-replica scale, toolgate job
 ```
 
 `<track>/capstone/<project>/` is the convention. To add a project, create its
@@ -34,6 +35,7 @@ site's capstone folder for that track links to the same structure.
 | --- | --- | --- | --- | --- |
 | MLOps / LLMOps | **support-agent** | [`mlops/capstone/support-agent`](mlops/capstone/support-agent) | [7-stage guide](https://vinaykagithapu.github.io/docs/mlops/capstone/support-agent/) | 46 tests, 29/29 evals, live smoke, auth/rate-limit/outage checks, 3-replica load test |
 | DevOps | **checkout-api** | [`devops/capstone/checkout-api`](devops/capstone/checkout-api) | [capstone page](https://vinaykagithapu.github.io/docs/devops/capstone/checkout-api/) | 9 tests, live HTTP smoke (idempotency, 402 retry, no double charge, 409 shipped) |
+| Security | **toolgate** | [`security/capstone/toolgate`](security/capstone/toolgate) | [capstone page](https://vinaykagithapu.github.io/docs/security/capstone/toolgate/) | 63 tests, live HTTP smoke (auth, scopes, injection block, PII redaction, $200 cap, human approval, idempotency, audit verify), hardened Compose, 120-request load test at 414 req/s with 120 valid audit events |
 
 Track capstone landing pages:
 [MLOps](https://vinaykagithapu.github.io/docs/mlops/capstone/) ·
@@ -80,13 +82,37 @@ BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
 docker rm -f checkout
 ```
 
-## No Docker?
-
-Both projects include a `Makefile` and pinned `requirements.txt`. With Python
-3.11+ and `python3-venv`:
+## Quick start: toolgate (Security)
 
 ```bash
-cd mlops/capstone/support-agent   # or devops/capstone/checkout-api
+cd capstones/security/capstone/toolgate
+
+docker build -t toolgate:1.0.0 .
+docker run --rm toolgate:1.0.0 python -m pytest -o addopts="" -q
+docker run -d --name toolgate-smoke -p 8000:8000 \
+  -v toolgate-smoke-audit:/app/var toolgate:1.0.0
+for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/readyz && break; sleep 0.5; done
+BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
+docker exec toolgate-smoke python -m app.cli verify-audit --path /app/var/audit.jsonl
+docker rm -f toolgate-smoke && docker volume rm toolgate-smoke-audit
+```
+
+Hardened Compose (non-root, read-only root filesystem, all capabilities
+dropped, `no-new-privileges`):
+
+```bash
+docker compose up -d --build
+BASE_URL=http://127.0.0.1:8000 bash scripts/smoke.sh
+docker compose down -v
+```
+
+## No Docker?
+
+All three projects include a `Makefile` and pinned `requirements.txt`. With
+Python 3.11+ and `python3-venv`:
+
+```bash
+cd security/capstone/toolgate   # or mlops/... / devops/...
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest
@@ -104,10 +130,16 @@ pull request:
   120-request load test.
 - `checkout-api — tests · live smoke`: build the image, run pytest, start the
   service, run `scripts/smoke.sh`.
+- `toolgate — tests · live smoke · audit · load`: build the image, run 63
+  pytest checks, run the live smoke and CLI audit verification, run the
+  120-request load test with audit verification, then smoke the hardened
+  Compose deployment.
 
 Latest verified run:
-[`50583560412`](https://github.com/vinaykagithapu/capstones/actions/runs/50583560412)
-— commit `958d2b7`, all three jobs success.
+[`51771153323`](https://github.com/vinaykagithapu/capstones/actions/runs/51771153323)
+— commit `d20284a`, all four jobs success (support-agent tests/evals/live smoke,
+support-agent 3 replicas + load, toolgate tests/live smoke/audit/load, and
+checkout-api tests/live smoke).
 
 ## License
 
