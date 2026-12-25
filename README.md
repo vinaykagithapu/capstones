@@ -136,8 +136,10 @@ pull request:
   Compose deployment.
 
 Latest verified run:
-[`50583560412`](https://github.com/vinaykagithapu/capstones/actions/runs/50583560412)
-— commit `958d2b7`, all three jobs success.
+[`51771153323`](https://github.com/vinaykagithapu/capstones/actions/runs/51771153323)
+— commit `d20284a`, all four jobs success (support-agent tests/evals/live smoke,
+support-agent 3 replicas + load, toolgate tests/live smoke/audit/load, and
+checkout-api tests/live smoke).
 
 ## License
 

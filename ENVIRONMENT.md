@@ -432,6 +432,7 @@ verifies.
 
 | Run | Commit | Jobs |
 | --- | --- | --- |
+| [51771153323](https://github.com/vinaykagithapu/capstones/actions/runs/51771153323) | `d20284a` — add toolgate Security capstone | all four jobs success: `support-agent — tests · evals · live smoke`, `support-agent — 3 replicas behind nginx + load test`, `toolgate — tests · live smoke · audit · load`, `checkout-api — tests + live smoke` |
 | [50583560412](https://github.com/vinaykagithapu/capstones/actions/runs/50583560412) | `958d2b7` — capstones organized by track folder | all three jobs success: `support-agent — tests · evals · live smoke`, `checkout-api — tests + live smoke`, `support-agent — 3 replicas behind nginx + load test` |
 
 ## Rebuilding this environment yourself
