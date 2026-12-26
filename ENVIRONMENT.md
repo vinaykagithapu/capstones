@@ -630,6 +630,7 @@ succeed, spent is 10 cents, reserved is 0.
 
 | Run | Commit | Jobs |
 | --- | --- | --- |
+| [51812188940](https://github.com/vinaykagithapu/capstones/actions/runs/51812188940) | `2eb9be1` — merge AI Tools modelmux capstone | all five jobs success: `support-agent — tests · evals · live smoke`, `support-agent — 3 replicas behind nginx + load test`, `checkout-api — tests + live smoke`, `toolgate — tests · live smoke · audit · load`, `modelmux — tests · evals · live smoke · load` |
 | [51771153323](https://github.com/vinaykagithapu/capstones/actions/runs/51771153323) | `d20284a` — add toolgate Security capstone | all four jobs success: `support-agent — tests · evals · live smoke`, `support-agent — 3 replicas behind nginx + load test`, `toolgate — tests · live smoke · audit · load`, `checkout-api — tests + live smoke` |
 | [50583560412](https://github.com/vinaykagithapu/capstones/actions/runs/50583560412) | `958d2b7` — capstones organized by track folder | all three jobs success: `support-agent — tests · evals · live smoke`, `checkout-api — tests + live smoke`, `support-agent — 3 replicas behind nginx + load test` |
 
