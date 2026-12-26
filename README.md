@@ -156,7 +156,7 @@ pull request:
 - `support-agent — 3 replicas behind nginx + load test`: start nginx and three
   replicas, assert traffic reaches multiple replicas, smoke test, run a
   120-request load test.
-- `checkout-api — tests · live smoke`: build the image, run pytest, start the
+- `checkout-api — tests + live smoke`: build the image, run pytest, start the
   service, run `scripts/smoke.sh`.
 - `toolgate — tests · live smoke · audit · load`: build the image, run 63
   pytest checks, run the live smoke and CLI audit verification, run the
@@ -168,10 +168,11 @@ pull request:
   ledger/trace verification, then smoke the hardened Compose deployment.
 
 Latest verified run:
-[`51771153323`](https://github.com/vinaykagithapu/capstones/actions/runs/51771153323)
-— commit `d20284a`, all four jobs success (support-agent tests/evals/live smoke,
-support-agent 3 replicas + load, toolgate tests/live smoke/audit/load, and
-checkout-api tests/live smoke).
+[`51812188940`](https://github.com/vinaykagithapu/capstones/actions/runs/51812188940)
+— commit `2eb9be1`, all five jobs success (`support-agent — tests · evals · live
+smoke`, `support-agent — 3 replicas behind nginx + load test`, `checkout-api —
+tests + live smoke`, `toolgate — tests · live smoke · audit · load`, and
+`modelmux — tests · evals · live smoke · load`).
 
 ## License
 
