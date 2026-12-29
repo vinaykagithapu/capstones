@@ -1,0 +1,8 @@
+# tier cost, ctx=2048 threads=2
+# stage                     avail_mb  swap_used_mb  pid       rss_mb  hwm_mb  rss_anon  rss_file
+one tier                      3466          3555  333016      3183    3183       540      2643
+two tiers                     2947          3591  333078      3083    3096       577      2506
+marginal: available 3466 -> 2947 MB (-519), swap 3591 MB, two tiers hold 6266 MB RSS
+anon vs file: tier1 540/2643 MB, tier2 577/2506 MB (file pages are shareable, anon is not)
+  tier :8601 -> content='ok' reasoning=''
+  tier :8602 -> content='ok' reasoning=''

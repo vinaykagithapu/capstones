@@ -1,0 +1,2 @@
+loops,items,solved,accuracy,accuracy_easy,accuracy_hard,mean_completion_tokens,mean_decode_tps,total_wall_s,mean_wall_s,truncated,cost_per_solved_s,cost_vs_loop1
+1,24,13,0.5417,0.75,0.125,3.8,2.34,169.1,7.0,0,13.0,1.0

@@ -10,3 +10,8 @@ evals/traces/
 
 
 var/
+
+# loop-budget: model weights and local venv are never committed
+mlops/capstone/loop-budget/results/serve/
+*.gguf
+.venv/
