@@ -1,0 +1,2 @@
+{"loops": 4, "kv_mode": "per_loop", "ctx_size": 8192, "rss_after_load_mb": 3596.6, "rss_after_long_prompt_mb": 3622.1, "delta_mb": 25.5, "prompt_tokens": 1625, "boot_s": 500.8, "reply": "ready"}
+{"loops": 4, "kv_mode": "last_loop", "ctx_size": 8192, "rss_after_load_mb": 3271.0, "rss_after_long_prompt_mb": 3431.7, "delta_mb": 160.8, "prompt_tokens": 1625, "boot_s": 461.6, "reply": "ready"}

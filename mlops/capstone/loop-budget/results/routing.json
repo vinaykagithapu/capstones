@@ -1,0 +1,1410 @@
+{
+  "summary": [
+    {
+      "strategy": "floor",
+      "label": "always1",
+      "items": 24,
+      "solved": 13,
+      "accuracy": 0.5417,
+      "mean_loops": 1,
+      "escalations": 0,
+      "mean_latency_s": 7.2,
+      "p95_latency_s": 9.4,
+      "total_wall_s": 171.9,
+      "cost_per_solved_s": 13.2
+    },
+    {
+      "strategy": "ceiling",
+      "label": "always2",
+      "items": 24,
+      "solved": 18,
+      "accuracy": 0.75,
+      "mean_loops": 2,
+      "escalations": 0,
+      "mean_latency_s": 14.0,
+      "p95_latency_s": 33.2,
+      "total_wall_s": 335.3,
+      "cost_per_solved_s": 18.6
+    },
+    {
+      "strategy": "rule",
+      "label": "rule",
+      "items": 24,
+      "solved": 18,
+      "accuracy": 0.75,
+      "mean_loops": 1.79,
+      "escalations": 0,
+      "mean_latency_s": 9.8,
+      "p95_latency_s": 15.7,
+      "total_wall_s": 234.2,
+      "cost_per_solved_s": 13.0
+    },
+    {
+      "strategy": "escalate",
+      "label": "escalate",
+      "items": 24,
+      "solved": 13,
+      "accuracy": 0.5417,
+      "mean_loops": 1,
+      "escalations": 0,
+      "mean_latency_s": 7.2,
+      "p95_latency_s": 9.4,
+      "total_wall_s": 171.9,
+      "cost_per_solved_s": 13.2
+    }
+  ],
+  "tiers": {
+    "mode": "ladder-replay",
+    "source": "results/ladder.jsonl",
+    "tiers": [
+      1,
+      2
+    ]
+  },
+  "rows": [
+    {
+      "strategy": "floor",
+      "id": "arith-01",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "115 == 115",
+      "wall_s": 9.368,
+      "verdict_matches_measurement": true,
+      "answer": "115"
+    },
+    {
+      "strategy": "floor",
+      "id": "arith-02",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "221 == 221",
+      "wall_s": 6.11,
+      "verdict_matches_measurement": true,
+      "answer": "221"
+    },
+    {
+      "strategy": "floor",
+      "id": "arith-03",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "12 == 12",
+      "wall_s": 5.687,
+      "verdict_matches_measurement": true,
+      "answer": "12"
+    },
+    {
+      "strategy": "floor",
+      "id": "arith-04",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "21 == 21",
+      "wall_s": 5.548,
+      "verdict_matches_measurement": true,
+      "answer": "21"
+    },
+    {
+      "strategy": "floor",
+      "id": "arith-05",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "151 != 22",
+      "wall_s": 6.454,
+      "verdict_matches_measurement": true,
+      "answer": "151"
+    },
+    {
+      "strategy": "floor",
+      "id": "arith-06",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "532 == 532",
+      "wall_s": 6.402,
+      "verdict_matches_measurement": true,
+      "answer": "532"
+    },
+    {
+      "strategy": "floor",
+      "id": "arith-07",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "21 != 8",
+      "wall_s": 5.718,
+      "verdict_matches_measurement": true,
+      "answer": "21"
+    },
+    {
+      "strategy": "floor",
+      "id": "arith-08",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "50 != 58",
+      "wall_s": 6.039,
+      "verdict_matches_measurement": true,
+      "answer": "50"
+    },
+    {
+      "strategy": "floor",
+      "id": "word-01",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "22.8 != 19.44",
+      "wall_s": 10.865,
+      "verdict_matches_measurement": true,
+      "answer": "22.80"
+    },
+    {
+      "strategy": "floor",
+      "id": "word-02",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "144 != 72",
+      "wall_s": 8.767,
+      "verdict_matches_measurement": true,
+      "answer": "144"
+    },
+    {
+      "strategy": "floor",
+      "id": "word-03",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "3 != 1",
+      "wall_s": 9.033,
+      "verdict_matches_measurement": true,
+      "answer": "3"
+    },
+    {
+      "strategy": "floor",
+      "id": "word-04",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "5 != 2",
+      "wall_s": 7.785,
+      "verdict_matches_measurement": true,
+      "answer": "5"
+    },
+    {
+      "strategy": "floor",
+      "id": "word-05",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "42 == 42",
+      "wall_s": 7.429,
+      "verdict_matches_measurement": true,
+      "answer": "42"
+    },
+    {
+      "strategy": "floor",
+      "id": "word-06",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "120 != 450",
+      "wall_s": 6.512,
+      "verdict_matches_measurement": true,
+      "answer": "120"
+    },
+    {
+      "strategy": "floor",
+      "id": "word-07",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "30 != 25",
+      "wall_s": 7.159,
+      "verdict_matches_measurement": true,
+      "answer": "30"
+    },
+    {
+      "strategy": "floor",
+      "id": "word-08",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "280 != 120",
+      "wall_s": 8.333,
+      "verdict_matches_measurement": true,
+      "answer": "280"
+    },
+    {
+      "strategy": "floor",
+      "id": "code-01",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "4 != 3",
+      "wall_s": 5.862,
+      "verdict_matches_measurement": true,
+      "answer": "4"
+    },
+    {
+      "strategy": "floor",
+      "id": "code-02",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "2 == 2",
+      "wall_s": 8.491,
+      "verdict_matches_measurement": true,
+      "answer": "2"
+    },
+    {
+      "strategy": "floor",
+      "id": "code-03",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains 'count'",
+      "wall_s": 7.821,
+      "verdict_matches_measurement": true,
+      "answer": "SELECT COUNT(*) FROM users;"
+    },
+    {
+      "strategy": "floor",
+      "id": "code-04",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains 'log'",
+      "wall_s": 6.507,
+      "verdict_matches_measurement": true,
+      "answer": "Logarithmic"
+    },
+    {
+      "strategy": "floor",
+      "id": "code-05",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains '--soft'",
+      "wall_s": 7.593,
+      "verdict_matches_measurement": true,
+      "answer": "git reset --soft HEAD~1"
+    },
+    {
+      "strategy": "floor",
+      "id": "follow-01",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 5.998,
+      "verdict_matches_measurement": true,
+      "answer": "pinecone"
+    },
+    {
+      "strategy": "floor",
+      "id": "follow-02",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 6.418,
+      "verdict_matches_measurement": true,
+      "answer": "alpha beta gamma"
+    },
+    {
+      "strategy": "floor",
+      "id": "follow-03",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 5.997,
+      "verdict_matches_measurement": true,
+      "answer": "OKAPI"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "arith-01",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "115 == 115",
+      "wall_s": 10.234,
+      "verdict_matches_measurement": true,
+      "answer": "115"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "arith-02",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "221 == 221",
+      "wall_s": 8.692,
+      "verdict_matches_measurement": true,
+      "answer": "221"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "arith-03",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "12 == 12",
+      "wall_s": 7.975,
+      "verdict_matches_measurement": true,
+      "answer": "12"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "arith-04",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "21 == 21",
+      "wall_s": 9.639,
+      "verdict_matches_measurement": true,
+      "answer": "21"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "arith-05",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "-66 != 22",
+      "wall_s": 9.003,
+      "verdict_matches_measurement": true,
+      "answer": "-66"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "arith-06",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "532 == 532",
+      "wall_s": 8.539,
+      "verdict_matches_measurement": true,
+      "answer": "532"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "arith-07",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "8 == 8",
+      "wall_s": 7.489,
+      "verdict_matches_measurement": true,
+      "answer": "8"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "arith-08",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "58 == 58",
+      "wall_s": 7.893,
+      "verdict_matches_measurement": true,
+      "answer": "58"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "word-01",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "18 != 19.44",
+      "wall_s": 14.552,
+      "verdict_matches_measurement": true,
+      "answer": "18.00"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "word-02",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "72 == 72",
+      "wall_s": 9.884,
+      "verdict_matches_measurement": true,
+      "answer": "72"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "word-03",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "5 != 1",
+      "wall_s": 9.949,
+      "verdict_matches_measurement": true,
+      "answer": "5"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "word-04",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "2 == 2",
+      "wall_s": 10.279,
+      "verdict_matches_measurement": true,
+      "answer": "2"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "word-05",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "42 == 42",
+      "wall_s": 10.156,
+      "verdict_matches_measurement": true,
+      "answer": "42"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "word-06",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "450 == 450",
+      "wall_s": 9.859,
+      "verdict_matches_measurement": true,
+      "answer": "450"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "word-07",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "20 != 25",
+      "wall_s": 11.387,
+      "verdict_matches_measurement": true,
+      "answer": "20"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "word-08",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "280 != 120",
+      "wall_s": 11.448,
+      "verdict_matches_measurement": true,
+      "answer": "280"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "code-01",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "2 != 3",
+      "wall_s": 7.821,
+      "verdict_matches_measurement": true,
+      "answer": "2"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "code-02",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "2 == 2",
+      "wall_s": 9.823,
+      "verdict_matches_measurement": true,
+      "answer": "2"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "code-03",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains 'count'",
+      "wall_s": 15.663,
+      "verdict_matches_measurement": true,
+      "answer": "SELECT COUNT(*) FROM users;"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "code-04",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains 'log'",
+      "wall_s": 19.835,
+      "verdict_matches_measurement": true,
+      "answer": "Logarithmic"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "code-05",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains '--soft'",
+      "wall_s": 33.161,
+      "verdict_matches_measurement": true,
+      "answer": "git reset --soft HEAD~1"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "follow-01",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 24.477,
+      "verdict_matches_measurement": true,
+      "answer": "pinecone"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "follow-02",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 40.082,
+      "verdict_matches_measurement": true,
+      "answer": "alpha beta gamma"
+    },
+    {
+      "strategy": "ceiling",
+      "id": "follow-03",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 27.466,
+      "verdict_matches_measurement": true,
+      "answer": "OKAPI"
+    },
+    {
+      "strategy": "rule",
+      "id": "arith-01",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "115 == 115",
+      "wall_s": 10.234,
+      "verdict_matches_measurement": true,
+      "answer": "115"
+    },
+    {
+      "strategy": "rule",
+      "id": "arith-02",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "221 == 221",
+      "wall_s": 8.692,
+      "verdict_matches_measurement": true,
+      "answer": "221"
+    },
+    {
+      "strategy": "rule",
+      "id": "arith-03",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "12 == 12",
+      "wall_s": 7.975,
+      "verdict_matches_measurement": true,
+      "answer": "12"
+    },
+    {
+      "strategy": "rule",
+      "id": "arith-04",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "21 == 21",
+      "wall_s": 9.639,
+      "verdict_matches_measurement": true,
+      "answer": "21"
+    },
+    {
+      "strategy": "rule",
+      "id": "arith-05",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "-66 != 22",
+      "wall_s": 9.003,
+      "verdict_matches_measurement": true,
+      "answer": "-66"
+    },
+    {
+      "strategy": "rule",
+      "id": "arith-06",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "532 == 532",
+      "wall_s": 8.539,
+      "verdict_matches_measurement": true,
+      "answer": "532"
+    },
+    {
+      "strategy": "rule",
+      "id": "arith-07",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "8 == 8",
+      "wall_s": 7.489,
+      "verdict_matches_measurement": true,
+      "answer": "8"
+    },
+    {
+      "strategy": "rule",
+      "id": "arith-08",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "58 == 58",
+      "wall_s": 7.893,
+      "verdict_matches_measurement": true,
+      "answer": "58"
+    },
+    {
+      "strategy": "rule",
+      "id": "word-01",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "18 != 19.44",
+      "wall_s": 14.552,
+      "verdict_matches_measurement": true,
+      "answer": "18.00"
+    },
+    {
+      "strategy": "rule",
+      "id": "word-02",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "72 == 72",
+      "wall_s": 9.884,
+      "verdict_matches_measurement": true,
+      "answer": "72"
+    },
+    {
+      "strategy": "rule",
+      "id": "word-03",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "5 != 1",
+      "wall_s": 9.949,
+      "verdict_matches_measurement": true,
+      "answer": "5"
+    },
+    {
+      "strategy": "rule",
+      "id": "word-04",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "2 == 2",
+      "wall_s": 10.279,
+      "verdict_matches_measurement": true,
+      "answer": "2"
+    },
+    {
+      "strategy": "rule",
+      "id": "word-05",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "42 == 42",
+      "wall_s": 10.156,
+      "verdict_matches_measurement": true,
+      "answer": "42"
+    },
+    {
+      "strategy": "rule",
+      "id": "word-06",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "450 == 450",
+      "wall_s": 9.859,
+      "verdict_matches_measurement": true,
+      "answer": "450"
+    },
+    {
+      "strategy": "rule",
+      "id": "word-07",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "20 != 25",
+      "wall_s": 11.387,
+      "verdict_matches_measurement": true,
+      "answer": "20"
+    },
+    {
+      "strategy": "rule",
+      "id": "word-08",
+      "tier": "hard",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "280 != 120",
+      "wall_s": 11.448,
+      "verdict_matches_measurement": true,
+      "answer": "280"
+    },
+    {
+      "strategy": "rule",
+      "id": "code-01",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "4 != 3",
+      "wall_s": 5.862,
+      "verdict_matches_measurement": true,
+      "answer": "4"
+    },
+    {
+      "strategy": "rule",
+      "id": "code-02",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "2 == 2",
+      "wall_s": 9.823,
+      "verdict_matches_measurement": true,
+      "answer": "2"
+    },
+    {
+      "strategy": "rule",
+      "id": "code-03",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains 'count'",
+      "wall_s": 15.663,
+      "verdict_matches_measurement": true,
+      "answer": "SELECT COUNT(*) FROM users;"
+    },
+    {
+      "strategy": "rule",
+      "id": "code-04",
+      "tier": "easy",
+      "loops_used": [
+        2
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains 'log'",
+      "wall_s": 19.835,
+      "verdict_matches_measurement": true,
+      "answer": "Logarithmic"
+    },
+    {
+      "strategy": "rule",
+      "id": "code-05",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains '--soft'",
+      "wall_s": 7.593,
+      "verdict_matches_measurement": true,
+      "answer": "git reset --soft HEAD~1"
+    },
+    {
+      "strategy": "rule",
+      "id": "follow-01",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 5.998,
+      "verdict_matches_measurement": true,
+      "answer": "pinecone"
+    },
+    {
+      "strategy": "rule",
+      "id": "follow-02",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 6.418,
+      "verdict_matches_measurement": true,
+      "answer": "alpha beta gamma"
+    },
+    {
+      "strategy": "rule",
+      "id": "follow-03",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 5.997,
+      "verdict_matches_measurement": true,
+      "answer": "OKAPI"
+    },
+    {
+      "strategy": "escalate",
+      "id": "arith-01",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "115 == 115",
+      "wall_s": 9.368,
+      "verdict_matches_measurement": true,
+      "answer": "115"
+    },
+    {
+      "strategy": "escalate",
+      "id": "arith-02",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "221 == 221",
+      "wall_s": 6.11,
+      "verdict_matches_measurement": true,
+      "answer": "221"
+    },
+    {
+      "strategy": "escalate",
+      "id": "arith-03",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "12 == 12",
+      "wall_s": 5.687,
+      "verdict_matches_measurement": true,
+      "answer": "12"
+    },
+    {
+      "strategy": "escalate",
+      "id": "arith-04",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "21 == 21",
+      "wall_s": 5.548,
+      "verdict_matches_measurement": true,
+      "answer": "21"
+    },
+    {
+      "strategy": "escalate",
+      "id": "arith-05",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "151 != 22",
+      "wall_s": 6.454,
+      "verdict_matches_measurement": true,
+      "answer": "151"
+    },
+    {
+      "strategy": "escalate",
+      "id": "arith-06",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "532 == 532",
+      "wall_s": 6.402,
+      "verdict_matches_measurement": true,
+      "answer": "532"
+    },
+    {
+      "strategy": "escalate",
+      "id": "arith-07",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "21 != 8",
+      "wall_s": 5.718,
+      "verdict_matches_measurement": true,
+      "answer": "21"
+    },
+    {
+      "strategy": "escalate",
+      "id": "arith-08",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "50 != 58",
+      "wall_s": 6.039,
+      "verdict_matches_measurement": true,
+      "answer": "50"
+    },
+    {
+      "strategy": "escalate",
+      "id": "word-01",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "22.8 != 19.44",
+      "wall_s": 10.865,
+      "verdict_matches_measurement": true,
+      "answer": "22.80"
+    },
+    {
+      "strategy": "escalate",
+      "id": "word-02",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "144 != 72",
+      "wall_s": 8.767,
+      "verdict_matches_measurement": true,
+      "answer": "144"
+    },
+    {
+      "strategy": "escalate",
+      "id": "word-03",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "3 != 1",
+      "wall_s": 9.033,
+      "verdict_matches_measurement": true,
+      "answer": "3"
+    },
+    {
+      "strategy": "escalate",
+      "id": "word-04",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "5 != 2",
+      "wall_s": 7.785,
+      "verdict_matches_measurement": true,
+      "answer": "5"
+    },
+    {
+      "strategy": "escalate",
+      "id": "word-05",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "42 == 42",
+      "wall_s": 7.429,
+      "verdict_matches_measurement": true,
+      "answer": "42"
+    },
+    {
+      "strategy": "escalate",
+      "id": "word-06",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "120 != 450",
+      "wall_s": 6.512,
+      "verdict_matches_measurement": true,
+      "answer": "120"
+    },
+    {
+      "strategy": "escalate",
+      "id": "word-07",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "30 != 25",
+      "wall_s": 7.159,
+      "verdict_matches_measurement": true,
+      "answer": "30"
+    },
+    {
+      "strategy": "escalate",
+      "id": "word-08",
+      "tier": "hard",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "280 != 120",
+      "wall_s": 8.333,
+      "verdict_matches_measurement": true,
+      "answer": "280"
+    },
+    {
+      "strategy": "escalate",
+      "id": "code-01",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": false,
+      "reason": "4 != 3",
+      "wall_s": 5.862,
+      "verdict_matches_measurement": true,
+      "answer": "4"
+    },
+    {
+      "strategy": "escalate",
+      "id": "code-02",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "2 == 2",
+      "wall_s": 8.491,
+      "verdict_matches_measurement": true,
+      "answer": "2"
+    },
+    {
+      "strategy": "escalate",
+      "id": "code-03",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains 'count'",
+      "wall_s": 7.821,
+      "verdict_matches_measurement": true,
+      "answer": "SELECT COUNT(*) FROM users;"
+    },
+    {
+      "strategy": "escalate",
+      "id": "code-04",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains 'log'",
+      "wall_s": 6.507,
+      "verdict_matches_measurement": true,
+      "answer": "Logarithmic"
+    },
+    {
+      "strategy": "escalate",
+      "id": "code-05",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "contains '--soft'",
+      "wall_s": 7.593,
+      "verdict_matches_measurement": true,
+      "answer": "git reset --soft HEAD~1"
+    },
+    {
+      "strategy": "escalate",
+      "id": "follow-01",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 5.998,
+      "verdict_matches_measurement": true,
+      "answer": "pinecone"
+    },
+    {
+      "strategy": "escalate",
+      "id": "follow-02",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 6.418,
+      "verdict_matches_measurement": true,
+      "answer": "alpha beta gamma"
+    },
+    {
+      "strategy": "escalate",
+      "id": "follow-03",
+      "tier": "easy",
+      "loops_used": [
+        1
+      ],
+      "escalated": false,
+      "passed": true,
+      "reason": "exact match",
+      "wall_s": 5.997,
+      "verdict_matches_measurement": true,
+      "answer": "OKAPI"
+    }
+  ]
+}

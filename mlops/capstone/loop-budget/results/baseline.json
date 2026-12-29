@@ -1,0 +1,11 @@
+{
+  "pinned_loops": 2,
+  "accuracy": 0.75,
+  "accuracy_tolerance": 0.05,
+  "cost_per_solved_s": 18.6,
+  "cost_tolerance": 0.15,
+  "items": 24,
+  "model": "NVIDIA-Nemotron-Labs-Dory2.0-4B-Q4_K_M.gguf",
+  "note": "k=4 ties this accuracy (18/24) at 2.6x the cost per solved task, and k=1 is 12 points worse. k=2 is the cheapest rung that reaches the top measured accuracy. Source: results/ladder-summary.json.",
+  "measured_at": "2026-12-29"
+}

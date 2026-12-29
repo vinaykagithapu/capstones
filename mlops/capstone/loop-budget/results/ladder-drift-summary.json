@@ -1,0 +1,17 @@
+[
+  {
+    "loops": 1,
+    "items": 24,
+    "solved": 13,
+    "accuracy": 0.5417,
+    "accuracy_easy": 0.75,
+    "accuracy_hard": 0.125,
+    "mean_completion_tokens": 3.8,
+    "mean_decode_tps": 2.34,
+    "total_wall_s": 169.1,
+    "mean_wall_s": 7.0,
+    "truncated": 0,
+    "cost_per_solved_s": 13.0,
+    "cost_vs_loop1": 1.0
+  }
+]

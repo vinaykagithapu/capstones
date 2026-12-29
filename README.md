@@ -11,7 +11,8 @@ a smoke test, and its own README. The written walkthrough lives on the site.
 capstones/
 ├── mlops/
 │   └── capstone/
-│       └── support-agent/          # LLMOps capstone (7 stages)
+│       ├── support-agent/          # LLMOps capstone (7 stages)
+│       └── loop-budget/           # MLOps capstone (compute budget per request)
 ├── devops/
 │   └── capstone/
 │       └── checkout-api/           # DevOps capstone
@@ -35,6 +36,7 @@ site's capstone folder for that track links to the same structure.
 | Track | Project | Path | Guide | Verified |
 | --- | --- | --- | --- | --- |
 | MLOps / LLMOps | **support-agent** | [`mlops/capstone/support-agent`](mlops/capstone/support-agent) | [7-stage guide](https://vinaykagithapu.github.io/docs/mlops/capstone/support-agent/) | 46 tests, 29/29 evals, live smoke, auth/rate-limit/outage checks, 3-replica load test |
+| MLOps / compute budget | **loop-budget** | [`mlops/capstone/loop-budget`](mlops/capstone/loop-budget) | [4-stage guide](https://vinaykagithapu.github.io/docs/mlops/capstone/loop-budget/) | 29 tests, 96-request loop ladder on a 2-core CPU (1988 s), `k=1` drift re-run, budget gate pass and fail; not containerised, because the numbers are CPU timings |
 | DevOps | **checkout-api** | [`devops/capstone/checkout-api`](devops/capstone/checkout-api) | [capstone page](https://vinaykagithapu.github.io/docs/devops/capstone/checkout-api/) | 9 tests, live HTTP smoke (idempotency, 402 retry, no double charge, 409 shipped) |
 | Security | **toolgate** | [`security/capstone/toolgate`](security/capstone/toolgate) | [capstone page](https://vinaykagithapu.github.io/docs/security/capstone/toolgate/) | 63 tests, live HTTP smoke (auth, scopes, injection block, PII redaction, $200 cap, human approval, idempotency, audit verify), hardened Compose, 120-request load test at 414 req/s with 120 valid audit events |
 | AI Tools | **modelmux** | [`ai-tools/capstone/modelmux`](ai-tools/capstone/modelmux) | [capstone page](https://vinaykagithapu.github.io/docs/ai-tools/capstone/modelmux/) | 129 tests, 15/15 routing/policy evals, live HTTP smoke (hashed keys, scopes, fallbacks, circuit breaker, integer-cent budgets, cache, SSE streaming, prompt-hash traces, metrics), hardened Compose, 120-request load test at 400.9 req/s with 120 cents spent and 120 trace events |

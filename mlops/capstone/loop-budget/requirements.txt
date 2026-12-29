@@ -1,0 +1,8 @@
+# The benchmark harness is stdlib-only on purpose: measuring a model should not
+# depend on the state of a package index. These are for the router and its tests.
+# Frozen from the verified run (python 3.14, uv-less venv).
+fastapi==0.170.1
+uvicorn==0.58.0
+httpx==0.29.0
+pydantic==2.14.4
+pytest==9.2.0

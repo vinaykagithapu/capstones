@@ -1,0 +1,26 @@
+# The single source of truth for the compute budget this project runs at.
+#
+# Dory2.0 makes accuracy a function of loop count, so a budget is part of the
+# artifact, not a runtime detail. The gate reads pinned_loops from here via
+# results/baseline.json; the router reads tiers as the available range.
+model:
+  name: NVIDIA-Nemotron-Labs-Dory2.0-4B
+  quant: Q4_K_M            # 2.69 GB on disk; BF16 is 8.24 GB and does not fit
+  context: 4096            # measured floor for the eval set; 256K is untested here
+
+server:
+  binary: llama-server     # built from shan18/llama.cpp @ c7a2009, CPU only
+  kv_cache: per_loop       # per_loop | last_loop  (see results/kv-probe.jsonl)
+  threads: 2               # 2 physical cores; 4 threads measured 28% slower decode
+
+tiers: [1, 2]              # warm servers the router can pick between
+# 1 and 2, not 1 and 4: stage 2 measured k=4 tying k=2 (18/24) at 2.58x the
+# cost per solved task, so a k=4 tier would add latency and buy no accuracy.
+
+# Chosen after the ladder run in results/ladder-summary.json.
+budget:
+  pinned_loops: 2          # the number the gate holds constant
+  note: >-
+    The cheapest rung that reaches the best accuracy measured on this hardware.
+    k=2 and k=4 both score 18/24; k=1 is 12 points worse and k=3 is both worse
+    and 1.95x the cost of k=2. Reproduce with `make ladder`.

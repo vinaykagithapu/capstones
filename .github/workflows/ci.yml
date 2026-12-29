@@ -247,3 +247,35 @@ jobs:
       - name: Stop service
         if: always()
         run: docker rm -f checkout-api || true
+
+  loop-budget:
+    name: loop-budget — tests · budget gate · chart is data-true
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mlops/capstone/loop-budget
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install router and test dependencies
+        run: python -m pip install -q -r requirements.txt
+
+      - name: Tests (graders, policy, eval-set shape)
+        run: python -m pytest -o addopts="" -q
+
+      # CI holds no GPU and cannot re-run a 33-minute CPU ladder, so the gate runs
+      # against the committed measurement. That is the point: the evidence is the
+      # artifact, and a regression means either the numbers or the budget moved.
+      - name: Budget gate at the pinned loop count
+        run: python bench/gate.py --summary results/ladder-summary.json --baseline results/baseline.json
+
+      - name: Regenerate the chart from the committed results
+        run: python scripts/plot.py --summary results/ladder-summary.json --out results/ladder-chart.svg
+
+      - name: Chart must match the numbers it claims to show
+        run: git diff --exit-code -- results/ladder-chart.svg
+

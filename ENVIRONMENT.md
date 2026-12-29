@@ -3,12 +3,16 @@
 This file records the exact platform, runtime, images, packages, commands, and
 outputs behind the verified runs of the capstone projects in this repository
 (`mlops/capstone/support-agent`, `devops/capstone/checkout-api`,
-`security/capstone/toolgate`, and `ai-tools/capstone/modelmux`). If you
+`security/capstone/toolgate`, `ai-tools/capstone/modelmux`, and
+`mlops/capstone/loop-budget`). If you
 reproduce the commands from this file, you should get the same results.
 
 Captured: 2026-12-19 (UTC), on the machine where the capstone was built,
 tested, smoke-tested, and load-tested. `toolgate` and `modelmux` were verified
-on the same host and runtime on 2026-12-25 (UTC).
+on the same host and runtime on 2026-12-25 (UTC). `loop-budget` is the one project
+that is not containerised: it measures wall-clock inference on a CPU, so it was
+verified natively on the same host on 2026-12-29 (UTC) and records its own platform
+in section 8.
 
 Repository: https://github.com/vinaykagithapu/capstones
 Guides:
@@ -16,6 +20,7 @@ Guides:
 - https://vinaykagithapu.github.io/docs/devops/capstone/checkout-api/
 - https://vinaykagithapu.github.io/docs/security/capstone/toolgate/
 - https://vinaykagithapu.github.io/docs/ai-tools/capstone/modelmux/
+- https://vinaykagithapu.github.io/docs/mlops/capstone/loop-budget/
 
 ## Host platform
 
@@ -96,8 +101,9 @@ tracing, guardrails, metrics, rate limiter, circuit breaker, JSONL sinks).
 ## Verified runs
 
 Run the commands from the project folder (`mlops/capstone/support-agent`,
-`devops/capstone/checkout-api`, `security/capstone/toolgate`, or
-`ai-tools/capstone/modelmux`) unless a path is given.
+`devops/capstone/checkout-api`, `security/capstone/toolgate`,
+`ai-tools/capstone/modelmux`, or `mlops/capstone/loop-budget`) unless a path is
+given.
 
 ### 1. Tests and eval gate
 
@@ -625,6 +631,81 @@ fallbacks: 0, errors: 0)`, `tokens: prompt 960 · completion 1080 · total 2040`
 `cost: 120 cents ($1.20)`, `outcomes: success=120`. A pytest concurrency test
 also runs 40 threads reserving one cent against a 10-cent budget: exactly 10
 succeed, spent is 10 cents, reserved is 0.
+
+### 8. loop-budget — native build, tests, ladder, gate
+
+Not containerised, and deliberately so: this project measures wall-clock seconds of
+CPU inference. Inside Docker it would pay the same cost plus a virtualised timer, and
+its numbers would stop being comparable to the ones on the docs page. Everything else
+is pinned.
+
+| Item | Value |
+| --- | --- |
+| Host | Intel Core i5-7200U, 2 cores / 4 threads, 2.50 GHz base, 7.7 GB RAM, no GPU |
+| OS / kernel | Ubuntu 26.04.1 LTS, `Linux 7.0.0-44-generic` |
+| Build tool | `cmake 3.31.6`, installed locally under `~/opt/cmake` (no sudo on this host) |
+| Inference fork | `shan18/llama.cpp` @ `c7a2009584dce855eb7dece379010e89f1ceb521` (`ggml 1.1.1`) |
+| Build flags | `-DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_SERVER=ON` |
+| Build time | 19 min wall (15:52 → 16:11), `BUILD_EXIT=0`, CPU only |
+| Model | `NVIDIA-Nemotron-Labs-Dory2.0-4B-Q4_K_M.gguf`, 2,763,124,960 bytes |
+| Model source | `maternion/Nemotron-Labs-Dory2.0-4B-GGUF` on Hugging Face |
+| Python | `3.14.4` with `fastapi 0.170.1`, `uvicorn 0.58.0`, `httpx 0.29.0`, `pytest 9.2.0` |
+| Serving flags | `-t 2 --ctx-size 4096 --jinja --no-context-shift --metrics` |
+| Loop count | `--override-kv llama.dory2.num_loops=int:<k>`, a load-time setting |
+
+Two of those values were measured rather than assumed. The quant is a hardware fact:
+BF16 is 8.24 GB and does not fit in 7.7 GB of RAM, `Q4_K_M` is 2.69 GB and does. The
+thread count is a measurement: `-t 4` on two physical cores decodes 28% slower than
+`-t 2` (1.87 vs 2.59 tok/s), so every run below uses `-t 2`.
+
+**Tests.**
+
+```bash
+.venv/bin/python -m pytest tests/ -q
+# 29 passed
+```
+
+**One verified answer, cold and warm start.**
+
+```bash
+.venv/bin/python bench/server.py
+# {"text": "115", "prompt_tokens": 32, "completion_tokens": 4,
+#  "prompt_per_second": 3.39, "predicted_per_second": 1.01, "wall_s": 12.46}
+# boot_s 28.6   (3.5 s once the 2.76 GB file is in page cache)
+```
+
+**The loop ladder.** 24 items × four loop counts, 96 requests, 1988 s measured:
+
+```text
+loops    acc   easy   hard  out_tok   wall_s    t/s  cost/solved  vs k=1
+    1  0.542  0.750  0.125      3.8    171.9   2.30         13.2    1.00
+    2  0.750  0.875  0.500      3.7    335.3   1.36         18.6    1.41
+    3  0.708  0.812  0.500      3.6    616.4   0.77         36.3    2.74
+    4  0.750  0.875  0.500      3.7    864.1   0.56         48.0    3.63
+```
+
+The `k=1` rung was re-run immediately after `k=4` finished, to test the obvious
+confound: 2.34 tok/s against 2.30 tok/s the first time (+1.8%) and the same 13 of 24
+solved. The `k=4` penalty is intrinsic, not thermal. During that rung the host was at
+its memory ceiling — server RSS 3.56 GB, 3.5 GB of swap in use, 2.46 GB re-read from
+the model file — which is why a 2.38× increase in layer visits appeared as a 4.1×
+decode slowdown.
+
+**The gate, passing and failing on the same measurement.**
+
+```bash
+.venv/bin/python bench/gate.py --summary results/ladder-summary.json --baseline results/baseline.json
+# [PASS] accuracy 0.750 ≥ 0.700 · [PASS] cost 18.6 s ≤ 21.4 s · [PASS] truncation 0
+# exit 0
+```
+
+Against a deliberately unreachable baseline (0.95 accuracy, 12.0 s per solved task)
+the same committed numbers fail two checks independently and exit `1`:
+
+```text
+[FAIL] accuracy         accuracy at k=2 is 0.750, floor 0.900
+[FAIL] cost_per_solved  cost per solved task at k=2 is 18.6s, ceiling 13.8s
+```
 
 ## CI runs
 
